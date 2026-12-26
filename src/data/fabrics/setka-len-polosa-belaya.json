@@ -1,0 +1,24 @@
+{
+  "title": "Сетка «лён», полоса, белая",
+  "draft": true,
+  "sku": "Т-08",
+  "type": "Тюль",
+  "textures": [
+    "сетка",
+    "под лён"
+  ],
+  "color": "белый",
+  "colorHex": "#F6F6F4",
+  "pattern": "полоска",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 900,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

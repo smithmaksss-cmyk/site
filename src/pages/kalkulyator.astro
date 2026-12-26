@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Calculator from '../components/Calculator.astro';
+import { terms } from '../lib/site.js';
+import { url } from '../lib/url.js';
+---
+<Layout title="Шторы на заказ по вашим размерам: расчёт цены" description="Введите ширину карниза и высоту шторы, выберите ткань и сразу увидите цену. Сошьём и отправим в любой город России." bar={false}>
+  <div class="wrap"><header class="pagehead"><h1>Рассчитайте шторы на своё окно</h1><p class="lead">Впишите два размера и выберите ткань. Шьём {terms.sewingDays}, отправляем по всей России.</p></header>
+  <Calculator />
+  <section class="section"><p>Не знаете, что выбрать или как измерить? <a href={url('/kontakty/')}>Напишите нам</a> и пришлите фото окна.</p></section></div>
+  <div class="bar" slot="bar"><p class="barprice" data-barprice></p><button class="btn" type="button" data-baradd>В заказ</button></div>
+</Layout>

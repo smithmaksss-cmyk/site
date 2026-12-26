@@ -1,0 +1,23 @@
+{
+  "title": "Сетка «купон», белая",
+  "draft": true,
+  "sku": "Т-10",
+  "type": "Тюль",
+  "textures": [
+    "сетка"
+  ],
+  "color": "белый",
+  "colorHex": "#F6F6F4",
+  "pattern": "узор",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 850,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

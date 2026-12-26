@@ -1,0 +1,4 @@
+---
+const { items = [] } = Astro.props;
+---
+<ul class="pricelist">{items.map((i) => <li><span>{i.name}{i.note && <><br /><span class="soft small">{i.note}</span></>}</span><b>{i.price || 'цену уточняйте'}</b></li>)}</ul>

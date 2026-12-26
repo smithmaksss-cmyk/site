@@ -1,0 +1,11 @@
+---
+import { general, IS } from '../lib/site.js';
+import { telHref } from '../lib/url.js';
+const c = [
+  [general.max, general.max, 'Написать в MAX', 'Здесь будет ссылка на MAX'],
+  [general.vk, general.vk, 'Написать во ВКонтакте', 'Здесь будет ссылка на ВК'],
+  [general.phone, telHref(general.phone), `Позвонить ${general.phone}`, 'Здесь будет телефон'],
+  [general.email, `mailto:${general.email}`, `Написать на ${general.email}`, 'Здесь будет почта'],
+].filter((x) => x[0] || IS.test);
+---
+<div class="channels">{c.map(([on, href, t, ph], i) => on ? <a class:list={['btn', i > 0 && 'line']} href={href} {...(/^http/.test(href) ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a> : <span class="btn" aria-disabled="true">{ph}</span>)}</div>

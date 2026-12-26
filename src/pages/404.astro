@@ -1,0 +1,5 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { url } from '../lib/url.js';
+---
+<Layout title="Страница не найдена" description="Такой страницы нет." noindex><div class="wrap section"><header class="pagehead"><h1>Такой страницы нет</h1><p class="lead">Возможно, ссылка устарела. Начните с каталога или калькулятора.</p></header><div class="btns"><a class="btn" href={url('/kalkulyator/')}>Рассчитать шторы</a><a class="btn line" href={url('/tkani/')}>Смотреть ткани</a></div></div></Layout>

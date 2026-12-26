@@ -1,0 +1,21 @@
+{
+  "title": "«Веточки», пыльная роза",
+  "draft": true,
+  "sku": "П-05",
+  "type": "Портьера",
+  "textures": [],
+  "color": "розовый",
+  "colorHex": "#C79AA0",
+  "pattern": "узор",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 700,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": true
+}

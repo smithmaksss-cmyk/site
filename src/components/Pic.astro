@@ -1,0 +1,14 @@
+---
+// Фото, а если его нет: рисунок ткани с честной подписью
+import { url } from '../lib/url.js';
+import { swatch, windowScene } from '../lib/draw.js';
+import { IS } from '../lib/site.js';
+const { src, alt = '', fabric, set, eager = false, label } = Astro.props;
+---
+<div class:list={['pic', !src && set && 'scenepic']}>
+  {src ? <img src={url(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    : <Fragment>
+        {set ? <Fragment set:html={windowScene({ product: 'set', tulle: set.tulleFabric, portiere: set.portiereFabric })} /> : fabric && <Fragment set:html={swatch(fabric)} />}
+        <span class="ph">{label || (IS.test ? 'Рисунок. Здесь будет фото' : 'Рисунок, не фото')}</span>
+      </Fragment>}
+</div>

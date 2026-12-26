@@ -1,0 +1,23 @@
+{
+  "title": "Вуаль креп, белая",
+  "draft": true,
+  "sku": "Т-12",
+  "type": "Тюль",
+  "textures": [
+    "вуаль"
+  ],
+  "color": "белый",
+  "colorHex": "#F7F7F5",
+  "pattern": "гладкая",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 450,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

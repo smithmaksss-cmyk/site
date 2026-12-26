@@ -1,0 +1,23 @@
+{
+  "title": "Органза «лён», золотой штрих",
+  "draft": true,
+  "sku": "Т-04",
+  "type": "Тюль",
+  "textures": [
+    "под лён"
+  ],
+  "color": "золотистый",
+  "colorHex": "#F0E6CC",
+  "pattern": "полоска",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 650,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

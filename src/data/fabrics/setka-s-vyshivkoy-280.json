@@ -1,0 +1,24 @@
+{
+  "title": "Сетка с вышивкой",
+  "draft": true,
+  "sku": "Т-06",
+  "type": "Тюль",
+  "textures": [
+    "сетка",
+    "вышивка"
+  ],
+  "color": "",
+  "colorHex": "#F2F0EC",
+  "pattern": "узор",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": 280,
+  "rollWidth": null,
+  "price": 950,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

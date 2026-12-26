@@ -1,0 +1,21 @@
+{
+  "title": "Блэкаут «рубчик», графит",
+  "draft": true,
+  "sku": "П-03",
+  "type": "Блэкаут",
+  "textures": [],
+  "color": "серый",
+  "colorHex": "#4A4C52",
+  "pattern": "гладкая",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": 280,
+  "rollWidth": null,
+  "price": 750,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": true
+}

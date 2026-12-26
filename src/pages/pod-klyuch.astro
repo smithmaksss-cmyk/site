@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PriceList from '../components/PriceList.astro';
+import Channels from '../components/Channels.astro';
+import { services, cities, terms } from '../lib/site.js';
+import { url } from '../lib/url.js';
+---
+<Layout title="Шторы под ключ в Суворове и районе" description="Замер, пошив, карнизы, монтаж и навеска штор в Суворове и соседних городах.">
+  <div class="wrap">
+    <header class="pagehead"><h1>Шторы под ключ в Суворове и районе</h1><p class="lead">Приедем, замерим, сошьём, повесим карниз и шторы. Вам останется выбрать ткань.</p></header>
+    <Channels />
+    <section class="section"><h2 style="margin-bottom:1.5rem">Как это проходит</h2><ol class="steps"><li><h3>Замер</h3><p>Договоримся о времени, приедем и снимем размеры.</p></li><li><h3>Ткань и пошив</h3><p>Выберете ткань, назовём точную цену. Шьём {terms.sewingDays}.</p></li><li><h3>Монтаж и навеска</h3><p>Установим карниз, повесим и отпарим шторы.</p></li></ol></section>
+    <section class="section"><h2 style="margin-bottom:1rem">Цены</h2><PriceList items={[...services.turnkey, ...services.cornices, ...services.mounting]} /></section>
+    <section class="section"><h2 style="margin-bottom:1rem">Куда выезжаем</h2><p class="lead">{cities.join(', ')}. Вашего города нет в списке? <a href={url('/kontakty/')}>Спросите нас</a>.</p></section>
+    <section class="section"><p>Хотите сначала прикинуть цену? <a href={url('/kalkulyator/')}>Рассчитайте шторы</a> по примерным размерам.</p></section>
+  </div>
+</Layout>

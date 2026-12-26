@@ -1,0 +1,24 @@
+{
+  "title": "Сетка «лён», мерцающая полоска",
+  "draft": true,
+  "sku": "Т-03",
+  "type": "Тюль",
+  "textures": [
+    "сетка",
+    "под лён"
+  ],
+  "color": "",
+  "colorHex": "#EFEDE8",
+  "pattern": "полоска",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 750,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

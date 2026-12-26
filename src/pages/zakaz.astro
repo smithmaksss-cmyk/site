@@ -1,0 +1,43 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { clientFabrics, rates, general, terms, IS, rub } from '../lib/site.js';
+import { url, json, telHref } from '../lib/url.js';
+const free = Number(terms.freeDeliveryFrom) || 0;
+---
+<Layout title="Ваш заказ" description="Проверьте список и отправьте заявку." bar={false} noindex>
+  <script is:inline type="application/json" id="order-data" set:html={json({ fabrics: clientFabrics, rates, brand: general.brand, max: general.max, vk: general.vk, email: general.email, phone: general.phone, tel: general.phone ? telHref(general.phone) : '', test: IS.test })} />
+  <div class="wrap">
+    <header class="pagehead"><h1>Ваш заказ</h1></header>
+    <div id="empty" class="empty" hidden style="margin-bottom:4rem"><p>Заказ пока пустой. Посчитайте шторы или выберите ткань.</p><div class="btns" style="justify-content:center;margin-top:1.25rem"><a class="btn" href={url('/kalkulyator/')}>Рассчитать шторы</a><a class="btn line" href={url('/tkani/')}>Выбрать ткань</a></div></div>
+    <div class="order" id="order" hidden>
+      <section aria-label="Список"><ul class="items" id="items"></ul>
+        <p class="total" id="totalrow"><span>Итого</span><span id="total"></span></p>
+        <p class="soft">Цена предварительная, подтвердим её после проверки размеров. Доставка оплачивается отдельно.{free > 0 && ` Бесплатно доставим заказ от ${rub(free)}.`}</p>
+        <p style="margin-top:.75rem"><a href={url('/kalkulyator/')}>Добавить ещё одно окно</a></p>
+      </section>
+      <section aria-label="Заявка">
+        <form class="form" id="form" novalidate>
+          <h2>Ваши контакты</h2>
+          <div class="field"><label for="f-name">Имя</label><input class="input" id="f-name" name="name" autocomplete="given-name" required /><p class="err" hidden></p></div>
+          <div class="field"><label for="f-phone">Телефон</label><input class="input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7" required /><p class="err" hidden></p></div>
+          <div class="field"><label for="f-city">Город</label><input class="input" id="f-city" name="city" autocomplete="address-level2" required /><p class="err" hidden></p></div>
+          <fieldset><legend>Как с вами связаться?</legend><div class="tiles">{['MAX', 'ВКонтакте', 'Звонок'].map((c, i) => <label class="tile"><input type="radio" name="contact" value={c} checked={i === 0} /><span>{c}</span></label>)}</div></fieldset>
+          <div class="field"><label for="f-comment">Комментарий, если нужно</label><textarea id="f-comment" name="comment" rows="3"></textarea></div>
+          <div class="field"><label class="check"><input type="checkbox" name="agree" required /><span>Даю <a href={url('/soglasie/')} target="_blank">согласие на обработку персональных данных</a> по <a href={url('/politika/')} target="_blank">политике</a></span></label><p class="err" hidden></p></div>
+          <button class="btn wide">Отправить заявку</button>
+          <p class="small soft">Сайт подготовит текст заявки, а вы отправите его удобным способом.</p>
+        </form>
+        <div id="ready" class="form" hidden tabindex="-1">
+          <h2>Остался один шаг</h2>
+          <p>Заявка <b id="number"></b> готова, но мы её ещё не видим. Отправьте её нам любым способом:</p>
+          <div class="channels" id="send"></div>
+          <p class="done" id="sent" role="status" hidden></p>
+          <p>Фото окна можно прислать туда же, в чат.</p>
+          <details class="plain"><summary>Посмотреть текст заявки</summary><pre class="ordertext" id="text"></pre></details>
+          <button class="linkbtn" type="button" id="back" style="justify-self:start">Изменить заявку</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>import '../scripts/order-page.js';</script>
+</Layout>

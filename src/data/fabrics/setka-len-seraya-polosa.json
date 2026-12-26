@@ -1,0 +1,24 @@
+{
+  "title": "Сетка «лён», серая полоса",
+  "draft": true,
+  "sku": "Т-02",
+  "type": "Тюль",
+  "textures": [
+    "сетка",
+    "под лён"
+  ],
+  "color": "серый",
+  "colorHex": "#E3E3E3",
+  "pattern": "полоска",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 750,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

@@ -1,0 +1,34 @@
+{
+  "shops": [
+    {
+      "name": "Мудрый портной",
+      "what": "Ткани, шторы, карнизы и ателье",
+      "main": true,
+      "address": "",
+      "hours": "",
+      "phone": "",
+      "mapLink": "",
+      "photo": ""
+    },
+    {
+      "name": "Интеграл",
+      "what": "Шторы и электроника",
+      "main": false,
+      "address": "",
+      "hours": "",
+      "phone": "",
+      "mapLink": "",
+      "photo": ""
+    },
+    {
+      "name": "Точка джинсов",
+      "what": "Джинсы, одежда и фурнитура",
+      "main": false,
+      "address": "",
+      "hours": "",
+      "phone": "",
+      "mapLink": "",
+      "photo": ""
+    }
+  ]
+}

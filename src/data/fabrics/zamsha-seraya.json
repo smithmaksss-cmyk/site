@@ -1,0 +1,23 @@
+{
+  "title": "Замша, серая",
+  "draft": true,
+  "sku": "П-02",
+  "type": "Портьера",
+  "textures": [
+    "замша"
+  ],
+  "color": "серый",
+  "colorHex": "#97979A",
+  "pattern": "гладкая",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": 310,
+  "rollWidth": null,
+  "price": 1000,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

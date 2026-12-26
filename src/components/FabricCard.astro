@@ -1,0 +1,12 @@
+---
+import Pic from './Pic.astro';
+import { url } from '../lib/url.js';
+import { rub, IS } from '../lib/site.js';
+const { f } = Astro.props;
+---
+<article class="card">
+  <Pic src={f.photos[0]} alt={f.title} fabric={f} />
+  <h3><a href={url(`/tkani/${f.slug}/`)}>{f.title}</a></h3>
+  <p class="price">{rub(f.price)} за метр</p>
+  {f.draft ? IS.test && <p class="meta">Проверить наличие и фото</p> : <p class="meta">{f.inStock === false ? 'Нет в наличии' : 'В наличии'}</p>}
+</article>

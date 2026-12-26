@@ -1,0 +1,23 @@
+{
+  "title": "Бархат, серый",
+  "draft": true,
+  "sku": "П-07",
+  "type": "Портьера",
+  "textures": [
+    "бархат"
+  ],
+  "color": "серый",
+  "colorHex": "#85868B",
+  "pattern": "гладкая",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 1800,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

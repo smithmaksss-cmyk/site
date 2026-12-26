@@ -1,0 +1,25 @@
+{
+  "title": "Сетка под лён «бамбук» с вышивкой",
+  "draft": true,
+  "sku": "Т-13",
+  "type": "Тюль",
+  "textures": [
+    "сетка",
+    "под лён",
+    "вышивка"
+  ],
+  "color": "",
+  "colorHex": "#F2F0EC",
+  "pattern": "узор",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": 290,
+  "rollWidth": null,
+  "price": 750,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

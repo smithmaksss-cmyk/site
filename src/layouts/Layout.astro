@@ -1,0 +1,65 @@
+---
+import '../styles/global.css';
+import { general, home, shops, IS } from '../lib/site.js';
+import { url, telHref, json } from '../lib/url.js';
+const { title, description, ld = [], bar = true, noindex = false, ogImage = '/og.png' } = Astro.props;
+const path = Astro.url.pathname;
+const menu = [['Шторы на заказ', '/kalkulyator/'], ['Ткани', '/tkani/'], ['Под ключ в Суворове', '/pod-klyuch/'], ['Ателье', '/atele/'], ['Контакты', '/kontakty/']];
+const canonical = new URL(path, Astro.site).href;
+const pageTitle = title.includes(general.brand) ? title : `${title} | ${general.brand}`;
+const business = shops.map((s) => ({
+  '@context': 'https://schema.org', '@type': 'LocalBusiness', name: s.name, description: s.what, url: new URL(url('/kontakty/'), Astro.site).href,
+  ...((s.phone || general.phone) && { telephone: s.phone || general.phone }),
+  address: { '@type': 'PostalAddress', addressCountry: 'RU', addressRegion: 'Тульская область', addressLocality: 'Суворов', ...(s.address && { streetAddress: s.address }) },
+}));
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{pageTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {(IS.test || noindex) && <meta name="robots" content="noindex, nofollow" />}
+  <meta property="og:type" content="website" /><meta property="og:locale" content="ru_RU" /><meta property="og:site_name" content={general.brand} />
+  <meta property="og:title" content={pageTitle} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(url(ogImage), Astro.site).href} />
+  <meta name="theme-color" content="#5b2743" />
+  <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+  {general.webmasterCode && <meta name="yandex-verification" content={general.webmasterCode} />}
+  {[...business, ...ld].map((x) => <script is:inline type="application/ld+json" set:html={json(x)} />)}
+</head>
+<body data-base={url('/')} data-metrika={general.metrikaId || undefined}>
+  <a class="skip" href="#main">К содержанию</a>
+  {IS.test && <p class="testbar">Тестовая версия: фото, телефоны и часть цен ещё заполняются</p>}
+  {home.promoOn && home.promoText && <p class="promo">{home.promoText}</p>}
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href={url('/')}>{general.brand}</a>
+      <button class="menubtn" type="button" aria-expanded="false" aria-controls="menu">Меню</button>
+      <nav class="topnav" id="menu" aria-label="Главное меню"><ul class="nav">
+        {menu.map(([t, h]) => <li><a href={url(h)} aria-current={path.startsWith(url(h)) ? 'page' : undefined}>{t}</a></li>)}
+      </ul></nav>
+      <a class="cartlink" href={url('/zakaz/')}>Заказ<span data-cart-count></span></a>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="foot"><div class="wrap cols">
+    <div><p class="logo">{general.brand}</p><p>{general.slogan}</p>
+      {general.phone ? <p><a href={telHref(general.phone)}>{general.phone}</a></p> : IS.test && <p><span class="todo">Здесь будет телефон</span></p>}
+      {general.ownerName && <p class="small">{general.ownerName}{general.ownerInn && `, ИНН ${general.ownerInn}`}{general.ownerOgrnip && `, ОГРНИП ${general.ownerOgrnip}`}</p>}
+    </div>
+    <nav aria-label="Покупателям"><h2>Покупателям</h2><ul>
+      <li><a href={url('/kak-zamerit/')}>Как замерить окно</a></li><li><a href={url('/dostavka-i-oplata/')}>Доставка и оплата</a></li><li><a href={url('/garantiya/')}>Гарантия и возврат</a></li>
+    </ul></nav>
+    <nav aria-label="Документы"><h2>Документы</h2><ul>
+      <li><a href={url('/politika/')}>Политика обработки данных</a></li><li><a href={url('/soglasie/')}>Согласие на обработку</a></li>
+    </ul></nav>
+  </div></footer>
+  {bar && <div class="bar"><a class="btn" href={url('/kalkulyator/')}>Рассчитать</a><a class="btn line" href={url('/kontakty/')}>Написать нам</a></div>}
+  <slot name="bar" />
+  {general.metrikaId && <div class="cookie" id="cookie" hidden><p>Можно включить Яндекс Метрику? Она использует cookie и помогает понять, что на сайте неудобно.</p><div class="btns"><button class="btn" data-cookie="yes" type="button">Разрешить</button><button class="btn line" data-cookie="no" type="button">Не надо</button></div></div>}
+  <script>import '../scripts/common.js';</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "title": "«Хайтек», серо-синяя",
+  "draft": true,
+  "sku": "П-04",
+  "type": "Портьера",
+  "textures": [],
+  "color": "синий",
+  "colorHex": "#66788C",
+  "pattern": "гладкая",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 880,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

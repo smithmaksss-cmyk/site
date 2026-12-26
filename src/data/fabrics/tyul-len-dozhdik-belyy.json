@@ -1,0 +1,23 @@
+{
+  "title": "Тюль «лён, дождик», белый",
+  "draft": true,
+  "sku": "Т-05",
+  "type": "Тюль",
+  "textures": [
+    "под лён"
+  ],
+  "color": "белый",
+  "colorHex": "#F6F6F4",
+  "pattern": "гладкая",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 550,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": true
+}

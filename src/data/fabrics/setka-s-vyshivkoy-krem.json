@@ -1,0 +1,24 @@
+{
+  "title": "Сетка с вышивкой, крем",
+  "draft": true,
+  "sku": "Т-14",
+  "type": "Тюль",
+  "textures": [
+    "сетка",
+    "вышивка"
+  ],
+  "color": "кремовый",
+  "colorHex": "#F3EAD8",
+  "pattern": "узор",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": 310,
+  "rollWidth": null,
+  "price": 800,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

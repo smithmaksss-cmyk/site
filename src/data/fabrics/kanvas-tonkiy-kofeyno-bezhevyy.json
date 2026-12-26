@@ -1,0 +1,23 @@
+{
+  "title": "Канвас тонкий, кофейно-бежевый",
+  "draft": true,
+  "sku": "П-08",
+  "type": "Портьера",
+  "textures": [
+    "канвас"
+  ],
+  "color": "коричневый",
+  "colorHex": "#A48C76",
+  "pattern": "гладкая",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 850,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

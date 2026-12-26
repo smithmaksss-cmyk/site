@@ -1,0 +1,35 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import FabricCard from '../../components/FabricCard.astro';
+import { fabrics } from '../../lib/site.js';
+const uniq = (a) => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'ru'));
+const types = ['Тюль', 'Портьера', 'Блэкаут'].filter((t) => fabrics.some((f) => f.type === t));
+const typeName = { Тюль: 'Тюль', Портьера: 'Портьеры', Блэкаут: 'Блэкаут' };
+const textures = uniq(fabrics.flatMap((f) => f.textures)), colors = uniq(fabrics.map((f) => f.color));
+const hasDark = fabrics.some((f) => f.blackout !== null), hasStock = fabrics.some((f) => !f.draft);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+---
+<Layout title="Ткани для штор: тюль, портьеры, блэкаут" description="Каталог тканей для штор с ценой за метр. Можно заказать пошив по размерам, купить отрез или бесплатно получить образцы.">
+  <div class="wrap">
+    <header class="pagehead"><h1>Ткани для штор</h1><p class="lead">Откройте ткань, чтобы посчитать шторы, купить отрез или заказать бесплатный образец.</p></header>
+    <form id="filters">
+      <fieldset class="tabs"><legend class="vh">Вид ткани</legend>
+        <label><input type="radio" name="type" value="" checked /><span>Все</span></label>
+        {types.map((t) => <label><input type="radio" name="type" value={t} /><span>{typeName[t]}</span></label>)}
+      </fieldset>
+      <div class="filters">
+        <label class="field"><span>Цвет</span><select name="color"><option value="">Любой</option>{colors.map((c) => <option value={c}>{cap(c)}</option>)}</select></label>
+        <label class="field"><span>Фактура</span><select name="texture"><option value="">Любая</option>{textures.map((c) => <option value={c}>{cap(c)}</option>)}</select></label>
+        <label class="field"><span>Цена за метр</span><select name="price"><option value="">Любая</option><option value="0-700">До 700 ₽</option><option value="701-1000">701–1000 ₽</option><option value="1001-99999">Дороже 1000 ₽</option></select></label>
+        {hasDark && <label class="field"><span>Затемнение</span><select name="dark"><option value="">Любое</option><option value="0-49">До 50%</option><option value="50-89">50–89%</option><option value="90-100">От 90%</option></select></label>}
+        <label class="field"><span>Порядок</span><select name="sort"><option value="popular">Сначала популярные</option><option value="cheap">Сначала дешевле</option><option value="dear">Сначала дороже</option></select></label>
+        {hasStock && <label class="check"><input type="checkbox" name="stock" /><span>Только в наличии</span></label>}
+      </div>
+    </form>
+    <p class="soft" id="found" role="status" style="margin-bottom:1.25rem"></p>
+    <div class="grid two" id="list">{fabrics.map((f, i) => <div data-i={i} data-type={f.type} data-color={f.color} data-texture={f.textures.join('|')} data-price={f.price} data-dark={f.blackout ?? ''} data-stock={!f.draft && f.inStock !== false ? '1' : ''} data-popular={f.popular ? 1 : 0}><FabricCard f={f} /></div>)}</div>
+    <div class="empty" id="none" hidden><p>Таких тканей сейчас нет.</p><button class="linkbtn" type="button" id="reset">Показать все ткани</button></div>
+    <div class="section"></div>
+  </div>
+  <script>import '../../scripts/catalog.js';</script>
+</Layout>

@@ -1,0 +1,23 @@
+{
+  "title": "Бархат, сирень",
+  "draft": true,
+  "sku": "П-01",
+  "type": "Портьера",
+  "textures": [
+    "бархат"
+  ],
+  "color": "сиреневый",
+  "colorHex": "#9A86AE",
+  "pattern": "гладкая",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 2200,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": true
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Сетка «бежевые розы»",
+  "draft": true,
+  "sku": "Т-11",
+  "type": "Тюль",
+  "textures": [
+    "сетка"
+  ],
+  "color": "бежевый",
+  "colorHex": "#EDE2D3",
+  "pattern": "узор",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": 280,
+  "rollWidth": null,
+  "price": 950,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": true
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Сетка «королевские лилии»",
+  "draft": true,
+  "sku": "Т-09",
+  "type": "Тюль",
+  "textures": [
+    "сетка"
+  ],
+  "color": "",
+  "colorHex": "#F2F0EC",
+  "pattern": "узор",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 850,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

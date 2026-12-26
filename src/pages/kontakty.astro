@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Shops from '../components/Shops.astro';
+import Channels from '../components/Channels.astro';
+import { general } from '../lib/site.js';
+const links = [['Авито', general.avito], ['Яндекс Карты', general.yandexMaps], ['2ГИС', general.twoGis]].filter((x) => x[1]);
+---
+<Layout title="Контакты и магазины в Суворове" description="Как написать, позвонить и где находятся наши магазины в Суворове Тульской области." bar={false}>
+  <div class="wrap">
+    <header class="pagehead"><h1>Контакты</h1><p class="lead">Напишите, что нужно, и приложите фото окна, если речь о шторах.</p></header>
+    <Channels />
+    {links.length > 0 && <p style="margin-top:1.25rem">Мы также на: {links.map(([t, h], i) => <>{i > 0 && ', '}<a href={h} target="_blank" rel="noopener">{t}</a></>)}</p>}
+    <section class="section" style="padding-top:var(--gap)"><h2 style="margin-bottom:1.75rem">Магазины в Суворове</h2><Shops /></section>
+  </div>
+</Layout>

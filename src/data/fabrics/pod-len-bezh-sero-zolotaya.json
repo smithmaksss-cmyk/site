@@ -1,0 +1,23 @@
+{
+  "title": "Под лён с узором, беж / серо-золотая",
+  "draft": true,
+  "sku": "П-06",
+  "type": "Портьера",
+  "textures": [
+    "под лён"
+  ],
+  "color": "бежевый",
+  "colorHex": "#C4B59A",
+  "pattern": "узор",
+  "blackout": null,
+  "composition": "",
+  "cutMethod": "По высоте рулона",
+  "rollHeight": null,
+  "rollWidth": null,
+  "price": 700,
+  "inStock": true,
+  "photos": [],
+  "description": "",
+  "sample": true,
+  "popular": false
+}

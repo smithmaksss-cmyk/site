@@ -1,0 +1,11 @@
+---
+import { shops, IS } from '../lib/site.js';
+import { url, telHref } from '../lib/url.js';
+---
+<div class="shops">{shops.map((s) => <article>
+  {(s.photo || IS.test) && (s.photo ? <div class="pic"><img src={url(s.photo)} alt={`Магазин «${s.name}»`} loading="lazy" /></div> : <div class="empty">Здесь будет фото магазина</div>)}
+  <h3>{s.name}</h3><p>{s.what}</p>
+  {[['address', 'будет адрес'], ['hours', 'будут часы работы']].map(([k, ph]) => s[k] ? <p>{s[k]}</p> : IS.test && <p><mark class="todo">Здесь {ph}</mark></p>)}
+  {s.phone ? <p><a href={telHref(s.phone)}>{s.phone}</a></p> : IS.test && <p><mark class="todo">Здесь будет телефон</mark></p>}
+  {s.mapLink && <p><a href={s.mapLink} target="_blank" rel="noopener">Открыть на карте</a></p>}
+</article>)}</div>

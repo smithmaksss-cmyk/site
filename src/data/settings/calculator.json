@@ -1,0 +1,13 @@
+{
+  "sewPerM": 60,
+  "tapePerM": null,
+  "grommetPrice": null,
+  "grommetStep": 18,
+  "loopsPerM": null,
+  "weightPerM": null,
+  "liningPerM": null,
+  "sideAllowance": 5,
+  "heightAllowance": 15,
+  "exampleWidth": 200,
+  "exampleHeight": 250
+}

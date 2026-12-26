@@ -1,0 +1,70 @@
+---
+import { url, json } from '../lib/url.js';
+import { fabrics, clientFabrics, rates, example, rub } from '../lib/site.js';
+import { FULLNESS, MOUNTS, num } from '../lib/calc.js';
+import { foldIcon, windowScene } from '../lib/draw.js';
+const { fabric } = Astro.props; // если задана, ткань выбрана заранее (страница ткани)
+const tulles = fabrics.filter((f) => f.kind === 'tulle'), portieres = fabrics.filter((f) => f.kind === 'portiere');
+const product = fabric ? fabric.kind : 'set';
+const sel = { tulle: fabric?.kind === 'tulle' ? fabric.slug : (tulles.find((f) => f.popular) || tulles[0])?.slug, portiere: fabric?.kind === 'portiere' ? fabric.slug : (portieres.find((f) => f.popular && f.price < 1500) || portieres[0])?.slug };
+const by = Object.fromEntries(fabrics.map((f) => [f.slug, f]));
+const scene = windowScene({ ...example, product, tulle: by[sel.tulle], portiere: by[sel.portiere] });
+---
+<div class="calc" data-calc data-fixed={fabric?.kind}>
+  <script is:inline type="application/json" data-calc-data set:html={json({ fabrics: clientFabrics, rates, example })} />
+  <form class="calc-form" novalidate>
+    <fieldset hidden={!!fabric}>
+      <legend>Что сшить?</legend>
+      <div class="tiles">
+        {[['set', 'Комплект', 'тюль и портьеры'], ['tulle', 'Тюль', 'лёгкие'], ['portiere', 'Портьеры', 'плотные']].map(([v, t, s]) =>
+          <label class="tile"><input type="radio" name="product" value={v} checked={v === product} /><span>{t}<small>{s}</small></span></label>)}
+      </div>
+    </fieldset>
+    <div class="sizes">
+      <div class="field"><label for="c-width">Ширина карниза</label><div class="unit"><input class="input" id="c-width" name="width" type="number" inputmode="numeric" min="40" max="1500" value={example.width} /><i>см</i></div></div>
+      <div class="field"><label for="c-height">Высота шторы</label><div class="unit"><input class="input" id="c-height" name="height" type="number" inputmode="numeric" min="40" max="500" step="5" value={example.height} /><i>см</i></div></div>
+      <p class="err" style="grid-column:1/-1" role="alert" data-size-err hidden></p>
+      <p class="small soft" style="grid-column:1/-1">Сейчас стоят размеры для примера, впишите свои. <a href={url('/kak-zamerit/')}>Как замерить окно</a></p>
+    </div>
+    <div class="field" data-for="tulle" hidden={fabric || product === 'portiere' ? true : undefined}>
+      <label for="c-tulle">Ткань для тюля</label>
+      <select id="c-tulle" name="tulle">{tulles.map((f) => <option value={f.slug} selected={f.slug === sel.tulle}>{f.title}, {rub(f.price)}/м</option>)}</select>
+    </div>
+    <div class="field" data-for="portiere" hidden={fabric || product === 'tulle' ? true : undefined}>
+      <label for="c-portiere">Ткань для портьер</label>
+      <select id="c-portiere" name="portiere">{portieres.map((f) => <option value={f.slug} selected={f.slug === sel.portiere}>{f.title}, {rub(f.price)}/м</option>)}</select>
+    </div>
+    <details class="more">
+      <summary><span data-summary>Складки обычные, шторная лента</span></summary>
+      <div>
+        <fieldset><legend>Насколько пышные складки?</legend><div class="tiles fold">
+          {FULLNESS.map((v, i) => <label class="tile"><input type="radio" name="fullness" value={v} checked={v === 2} /><span><Fragment set:html={foldIcon(v)} />{['Лёгкие', 'Обычные', 'Пышные', 'Очень пышные'][i]}<small>×{num(v)}</small></span></label>)}
+        </div></fieldset>
+        <fieldset><legend>Как крепится к карнизу?</legend><div class="tiles">
+          {Object.entries(MOUNTS).map(([v, t]) => <label class="tile"><input type="radio" name="mount" value={v} checked={v === 'tape'} /><span>{t}<small>{{ tape: 'на крючки', grommets: 'кольца на трубу', loops: 'на трубу' }[v]}</small></span></label>)}
+        </div></fieldset>
+        <fieldset data-for="portiere"><legend>Сколько портьер?</legend><div class="tiles">
+          <label class="tile"><input type="radio" name="panels" value="2" checked /><span>Две<small>по краям окна</small></span></label>
+          <label class="tile"><input type="radio" name="panels" value="1" /><span>Одна<small>с одной стороны</small></span></label>
+        </div></fieldset>
+        <div>
+          <label class="check" data-for="tulle"><input type="checkbox" name="weight" /><span>Утяжелитель по низу тюля<br /><span class="soft small">Тюль висит ровнее и не раздувается</span></span></label>
+          <label class="check" data-for="portiere"><input type="checkbox" name="lining" /><span>Подкладка для портьер<br /><span class="soft small">Шторы плотнее, ткань меньше выгорает</span></span></label>
+        </div>
+      </div>
+    </details>
+  </form>
+  <div class="calc-side">
+    <div class="scene" data-scene set:html={scene} />
+    <div class="sum">
+      <p aria-live="polite"><span class="big" data-total></span></p>
+      <p class="note" data-manual hidden></p>
+      <details class="plain" data-breakdown><summary>Из чего складывается цена</summary><ul class="lines" data-lines></ul></details>
+      <p class="small soft" data-hint></p>
+      <button class="btn wide" type="button" data-add>Добавить в заказ</button>
+      <div data-asked class="note" hidden><p>Это размеры для примера. Ваше окно такое же?</p><div class="btns" style="margin-top:.7rem"><button class="btn" type="button" data-yes>Да, добавить</button><button class="btn line" type="button" data-no>Впишу свои</button></div></div>
+      <div class="done" data-done hidden role="status"><p>Окно добавлено в заказ. Можно посчитать следующее.</p><a class="btn" href={url('/zakaz/')}>Перейти к заказу</a></div>
+    </div>
+  </div>
+</div>
+<script>import '../scripts/calculator.js';</script>

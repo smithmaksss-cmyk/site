@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Calculator from '../../components/Calculator.astro';
+import Pic from '../../components/Pic.astro';
+import { fabrics, terms, rub, num, general, IS } from '../../lib/site.js';
+import { url } from '../../lib/url.js';
+export const getStaticPaths = () => fabrics.map((f) => ({ params: { slug: f.slug }, props: { f } }));
+const { f } = Astro.props;
+const tulle = f.kind === 'tulle';
+const page = new URL(Astro.url.pathname, Astro.site).href;
+const specs = [
+  ['Вид', { Тюль: 'Тюль', Портьера: 'Портьерная ткань', Блэкаут: 'Блэкаут' }[f.type]], ['Фактура', f.textures.join(', ')], ['Цвет', f.color], ['Состав', f.composition],
+  ['Затемнение', f.blackout !== null && `${f.blackout}%`], ['Высота рулона', f.cutMethod === 'height' && f.rollHeight && `${f.rollHeight} см`], ['Ширина рулона', f.rollWidth && `${f.rollWidth} см`], ['Артикул', f.sku],
+].filter((x) => x[1]);
+const ld = [{ '@context': 'https://schema.org', '@type': 'Product', name: f.title, sku: f.sku, category: 'Ткани для штор', description: f.description || `${f.title}. Ткань для штор, пошив по размерам.`, ...(f.color && { color: f.color }), ...(f.photos.length && { image: f.photos.map((p) => new URL(url(p), Astro.site).href) }),
+  offers: { '@type': 'Offer', price: f.price, priceCurrency: 'RUB', url: page, seller: { '@type': 'Organization', name: general.brand }, ...(!f.draft && { availability: `https://schema.org/${f.inStock === false ? 'OutOfStock' : 'InStock'}` }) } }];
+---
+<Layout title={`${f.title}: ${tulle ? 'тюль' : 'портьеры'} на заказ`} description={`${f.title}, ${f.price} ₽ за метр. Рассчитайте ${tulle ? 'тюль' : 'портьеры'} по своим размерам, купите отрез или закажите бесплатный образец.`} ld={ld} bar={false} ogImage={f.photos[0]}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Путь"><a href={url('/tkani/')}>Все ткани</a></nav>
+    <div class="product">
+      <div class="gallery"><Pic src={f.photos[0]} alt={f.title} fabric={f} eager />{f.photos.length > 1 && <div class="rest">{f.photos.slice(1, 9).map((p, i) => <a href={url(p)} target="_blank"><Pic src={p} alt={`${f.title}, фото ${i + 2}`} /></a>)}</div>}</div>
+      <div class="info">
+        <h1>{f.title}</h1>
+        <p class="bigprice">{rub(f.price)} за метр</p>
+        {f.draft ? IS.test && <p><mark class="todo">Проверить наличие и фото</mark></p> : <p>{f.inStock === false ? 'Нет в наличии. Напишите нам, подберём похожую.' : 'В наличии'}</p>}
+        {f.description && <p>{f.description}</p>}
+        <a class="btn" href="#raschet">Рассчитать {tulle ? 'тюль' : 'портьеры'}</a>
+        {f.sample !== false && <div><button class="btn line wide" type="button" data-sample={f.slug} data-max={terms.maxSamples}>Бесплатный образец</button><p class="small" data-sample-msg role="status" hidden style="margin-top:.6rem"></p></div>}
+        <dl class="specs">{specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <details class="plain"><summary>Купить отрез без пошива</summary><form class="cut" id="cut" data-fabric={f.slug} data-price={f.price} novalidate style="padding-top:.75rem">
+          <div class="field"><label for="meters">Сколько метров</label><input class="input" id="meters" type="number" inputmode="decimal" min="0.5" max="200" step="0.1" value="1" /></div><button class="btn line">Добавить, <span id="cutsum" style="white-space:pre"> {rub(f.price)}</span></button><p id="cutmsg" class="small" role="status" style="flex-basis:100%" hidden></p>
+        </form></details>
+      </div>
+    </div>
+    <section class="section" id="raschet" style="scroll-margin-top:4rem"><h2 style="margin-bottom:1.5rem">Рассчитать {tulle ? 'тюль' : 'портьеры'} из этой ткани</h2><Calculator fabric={f} />
+      <p style="margin-top:1.75rem"><a href={url(`/kalkulyator/?product=set&${f.kind}=${f.slug}`)}>Посчитать вместе с {tulle ? 'портьерами' : 'тюлем'}</a></p></section>
+  </div>
+  <div class="bar" slot="bar"><p class="barprice" data-barprice></p><button class="btn" type="button" data-baradd>В заказ</button></div>
+  <script>import '../../scripts/fabric.js';</script>
+</Layout>

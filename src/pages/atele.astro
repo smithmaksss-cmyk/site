@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PriceList from '../components/PriceList.astro';
+import Channels from '../components/Channels.astro';
+import { services, shops } from '../lib/site.js';
+const main = shops.find((s) => s.main) || shops[0];
+---
+<Layout title="Ателье в Суворове: ремонт и пошив одежды" description="Ремонт и пошив одежды в Суворове: замена молний, подгонка по фигуре, пошив.">
+  <div class="wrap">
+    <header class="pagehead"><h1>Ателье в Суворове</h1><p class="lead">Чиним, подгоняем и шьём одежду. Принимаем вещи в магазине «{main.name}».</p></header>
+    <section class="section" style="padding-top:0"><h2 style="margin-bottom:1rem">Цены</h2><PriceList items={services.repair} /></section>
+    <section class="section"><h2 style="margin-bottom:.75rem">Вы из другого города?</h2><p class="lead" style="margin-bottom:1.5rem">Пробуем ремонт по почте: меняем молнии и подгоняем вещи. Пришлите фото и опишите, что нужно, мы ответим, возьмёмся ли.</p><Channels /></section>
+  </div>
+</Layout>
