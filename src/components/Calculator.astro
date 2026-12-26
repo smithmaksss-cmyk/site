@@ -37,7 +37,7 @@ const img = (f) => f.photos[0] || f.render;
       <select id="c-portiere" name="portiere">{portieres.map((f) => <option value={f.slug} selected={f.slug === sel.portiere}>{f.title}, {rub(f.price)}/м</option>)}</select>
       <div class="pickf" data-pick="portiere">{portieres.map((f) => <button class="dot" type="button" data-v={f.slug} title={f.title} aria-label={f.title} aria-pressed={f.slug === sel.portiere ? 'true' : 'false'} style={`--c:${f.colorHex}${img(f) ? `;background-image:url(${url(img(f))})` : ''}`}></button>)}</div>
     </div>
-    <details class="more">
+    <details class="more" open={!!fabric}>
       <summary><span data-summary>Складки обычные, шторная лента</span></summary>
       <div>
         <fieldset><legend>Насколько пышные складки?</legend><div class="tiles fold">
