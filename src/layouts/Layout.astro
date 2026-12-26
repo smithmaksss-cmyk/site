@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
-import { general, home, shops, IS } from '../lib/site.js';
+import { general, home, shops, terms, IS } from '../lib/site.js';
 import { url, telHref, json } from '../lib/url.js';
-const { title, description, ld = [], bar = true, noindex = false, ogImage = '/og.png' } = Astro.props;
+const { title, description, ld = [], bar = true, noindex = false, ogImage = '/og.jpg' } = Astro.props;
 const path = Astro.url.pathname;
 const menu = [['Шторы на заказ', '/kalkulyator/'], ['Ткани', '/tkani/'], ['Под ключ в Суворове', '/pod-klyuch/'], ['Ателье', '/atele/'], ['Контакты', '/kontakty/']];
 const canonical = new URL(path, Astro.site).href;
@@ -25,15 +25,15 @@ const business = shops.map((s) => ({
   <meta property="og:type" content="website" /><meta property="og:locale" content="ru_RU" /><meta property="og:site_name" content={general.brand} />
   <meta property="og:title" content={pageTitle} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
   <meta property="og:image" content={new URL(url(ogImage), Astro.site).href} />
-  <meta name="theme-color" content="#5b2743" />
+  <meta name="theme-color" content="#55213f" />
   <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
   {general.webmasterCode && <meta name="yandex-verification" content={general.webmasterCode} />}
   {[...business, ...ld].map((x) => <script is:inline type="application/ld+json" set:html={json(x)} />)}
 </head>
 <body data-base={url('/')} data-metrika={general.metrikaId || undefined}>
   <a class="skip" href="#main">К содержанию</a>
-  {IS.test && <p class="testbar">Тестовая версия: фото, телефоны и часть цен ещё заполняются</p>}
   {home.promoOn && home.promoText && <p class="promo">{home.promoText}</p>}
+  <div class="facts"><ul class="wrap"><li>Шьём за {terms.sewingDays}</li><li>Отправляем по всей России</li><li>До {terms.maxSamples} образцов ткани бесплатно</li>{IS.test && <li class="istest">Тестовая версия сайта</li>}<li>{general.phone ? <a href={telHref(general.phone)}>{general.phone}</a> : 'Суворов, Тульская область'}</li></ul></div>
   <header class="top">
     <div class="wrap">
       <a class="logo" href={url('/')}>{general.brand}</a>

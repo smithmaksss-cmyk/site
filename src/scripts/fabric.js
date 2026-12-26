@@ -9,3 +9,11 @@ form.addEventListener('submit', (e) => {
   addItem({ kind: 'cut', fabric: form.dataset.fabric, meters: v }); msg.className = 'small';
   msg.innerHTML = `Отрез ${num(v)} м добавлен. <a href="${document.body.dataset.base}zakaz/">Открыть заказ</a>`;
 });
+
+// Галерея: ткань, комната днём и вечером
+const g = document.querySelector('[data-gallery]');
+g?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-view]'); if (!b) return;
+  g.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  [...g.querySelector('.main').children].forEach((x, i) => x.classList.toggle('on', i === Number(b.dataset.view)));
+});

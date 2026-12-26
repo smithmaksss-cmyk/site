@@ -1,6 +1,6 @@
 import { calcWindow, checkSize, priceText, num, rub } from '../lib/calc.js';
-import { windowScene } from '../lib/draw.js';
 import { addItem } from './cart.js';
+import { tone } from './room.js';
 
 const root = document.querySelector('[data-calc]');
 const form = root.querySelector('form');
@@ -41,7 +41,11 @@ function render() {
   if (err) { $('[data-total]').textContent = 'Проверьте размеры'; if (bar) bar.textContent = 'Проверьте размеры'; $('[data-breakdown]').hidden = true; $('[data-manual]').hidden = true; $('[data-hint]').textContent = ''; return null; }
 
   const r = calcWindow(w, fabrics, rates);
-  $('[data-scene]').innerHTML = windowScene({ ...w, tulle: fabrics[w.tulle], portiere: fabrics[w.portiere] });
+  const scene = $('[data-scene]');
+  for (const k of ['main', 'tulle', 'portiere']) scene.querySelector(`.sc-${k}`).hidden = k !== (w.product === 'set' ? 'main' : w.product);
+  scene.querySelectorAll('.room').forEach((n) => n.style.setProperty('--c', tone(fabrics[w.portiere]?.colorHex)));
+  $('[data-dw]').textContent = `${num(w.width)} см`; $('[data-dh]').textContent = `${num(w.height)} см`;
+  root.querySelectorAll('[data-pick]').forEach((p) => p.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === w[p.dataset.pick])));
   $('[data-total]').textContent = priceText(r);
   if (bar) bar.innerHTML = `${priceText(r)}<small>${touched ? 'ваше окно' : 'окно для примера'}</small>`;
   $('[data-manual]').hidden = !r.manual;
@@ -61,8 +65,12 @@ function render() {
   return w;
 }
 
-form.addEventListener('input', (e) => { if (['width', 'height'].includes(e.target.name)) touched = true; $('[data-done]').hidden = true; $('[data-asked]').hidden = true; render(); });
+form.addEventListener('input', (e) => {
+  const s = e.target.dataset.sync;
+  if (s) { form.elements[s].value = e.target.value; touched = true; }
+  else { const r = form.querySelector(`[data-sync="${e.target.name}"]`); if (r) r.value = e.target.value; } if (['width', 'height'].includes(e.target.name)) touched = true; $('[data-done]').hidden = true; $('[data-asked]').hidden = true; render(); });
 form.addEventListener('change', (e) => { if (e.target.name === 'height' && e.target.valueAsNumber > 0) { e.target.value = Math.round(e.target.valueAsNumber / 5) * 5; render(); } });
+form.addEventListener('click', (e) => { const b = e.target.closest('[data-pick] button'); if (!b) return; form.elements[b.parentElement.dataset.pick].value = b.dataset.v; $('[data-done]').hidden = true; render(); });
 form.addEventListener('submit', (e) => e.preventDefault());
 
 function add() {

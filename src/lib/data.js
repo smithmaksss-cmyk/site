@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { marked } from 'marked';
 import YAML from 'yaml';
 import { calcWindow, num, rub } from './calc.js';
@@ -27,6 +29,8 @@ export const fabrics = list(import.meta.glob('../data/fabrics/*.json', { eager: 
     cutMethod: f.cutMethod === 'По ширине рулона' ? 'width' : 'height', cutLabel: f.cutMethod,
     rollHeight: numOrNull(f.rollHeight), rollWidth: numOrNull(f.rollWidth), blackout: numOrNull(f.blackout),
     kind: f.type === 'Тюль' ? 'tulle' : 'portiere',
+    // визуализация ткани, пока нет фото
+    render: existsSync(join(process.cwd(), `public/render/fabrics/${f.slug}.webp`)) ? `/render/fabrics/${f.slug}.webp` : '',
   }))
   .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'tulle' ? -1 : 1) || (a.sku || '').localeCompare(b.sku || '', 'ru') || a.title.localeCompare(b.title, 'ru'));
 export const fabricMap = Object.fromEntries(fabrics.map((f) => [f.slug, f]));
@@ -34,12 +38,16 @@ export const fabricMap = Object.fromEntries(fabrics.map((f) => [f.slug, f]));
 /** Только то, что нужно браузеру. */
 export const clientFabrics = Object.fromEntries(fabrics.map((f) => [f.slug, {
   title: f.title, sku: f.sku, kind: f.kind, type: f.type, price: f.price, cutMethod: f.cutMethod, rollHeight: f.rollHeight, rollWidth: f.rollWidth,
-  colorHex: f.colorHex, pattern: f.pattern, photo: f.photos[0] || '', sample: f.sample !== false,
+  colorHex: f.colorHex, pattern: f.pattern, photo: f.photos[0] || f.render || '', sample: f.sample !== false,
 }]));
 
 const defaults = { ...example, fullness: 2, mount: 'tape', panels: 2, weight: false, lining: false };
 /** Цена «от» за окно из примера. */
 export const examplePrice = (win) => calcWindow({ ...defaults, ...win }, fabricMap, rates);
+
+// цена готовой шторы на окно из примера: её понять проще, чем цену за метр
+for (const f of fabrics) { const r = examplePrice({ product: f.kind, [f.kind]: f.slug }); f.windowPrice = r.manual ? null : r.total; }
+export const sizeText = `${example.width}\u00A0×\u00A0${example.height}\u00A0см`;
 
 export const sets = list(import.meta.glob('../data/sets/*.json', { eager: true }))
   .filter((s) => fabricMap[s.tulle] && fabricMap[s.portiere])

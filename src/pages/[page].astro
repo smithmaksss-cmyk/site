@@ -3,10 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import { pages } from '../lib/site.js';
 import { url } from '../lib/url.js';
 export const getStaticPaths = () => pages.map((p) => ({ params: { page: p.slug }, props: { p } }));
-import { windowScene } from '../lib/draw.js';
+import Room from '../components/Room.astro';
 const { p } = Astro.props;
 ---
 <Layout title={p.title} description={p.description}>
-  <article class="wrap"><header class="pagehead"><h1>{p.title}</h1></header>{p.slug === 'kak-zamerit' && <figure style="margin:0 0 1.75rem;max-width:460px"><Fragment set:html={windowScene({ product: 'tulle', tulle: { colorHex: '#F5F5F3' } })} /><figcaption class="small soft" style="margin-top:.6rem">Ширина карниза сверху, высота шторы сбоку. Размеры для примера.</figcaption></figure>}<div class="prose" set:html={p.html} />
+  <article class="wrap"><header class="pagehead"><h1>{p.title}</h1></header>{p.slug === 'kak-zamerit' && <figure style="margin:0 0 2.25rem;max-width:760px"><div class="scene"><Room only="tulle" /><span class="dim w"><b>1. Ширина карниза</b></span><span class="dim h"><b>2. Высота шторы</b></span></div></figure>}<div class="prose" set:html={p.html} />
   {p.slug === 'kak-zamerit' && <p style="padding-bottom:var(--gap)"><a class="btn" href={url('/kalkulyator/')}>Рассчитать шторы</a></p>}</article>
 </Layout>

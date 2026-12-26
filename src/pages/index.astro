@@ -2,77 +2,99 @@
 import Layout from '../layouts/Layout.astro';
 import Calculator from '../components/Calculator.astro';
 import FabricCard from '../components/FabricCard.astro';
-import Pic from '../components/Pic.astro';
+import Room from '../components/Room.astro';
 import Shops from '../components/Shops.astro';
 import Channels from '../components/Channels.astro';
-import { general, home, terms, fabrics, sets, works, reviews, faq, example, rub, IS } from '../lib/site.js';
+import { general, home, terms, cities, fabrics, sets, works, reviews, faq, rub, sizeText, IS, examplePrice } from '../lib/site.js';
 import { url } from '../lib/url.js';
-import { drape } from '../lib/draw.js';
+import { tone } from '../scripts/room.js';
 const pop = fabrics.filter((f) => f.popular).slice(0, 6);
 const homeSets = sets.filter((s) => s.popular).slice(0, 3);
-const from = homeSets.length ? Math.min(...homeSets.map((s) => s.price)) : null;
-const size = `${example.width}\u00A0×\u00A0${example.height}\u00A0см`;
+const portieres = fabrics.filter((f) => f.kind === 'portiere').slice(0, 12);
+const tulle = fabrics.find((f) => f.kind === 'tulle' && f.popular) || fabrics.find((f) => f.kind === 'tulle');
+const fits = portieres.map((f) => { const r = examplePrice({ product: 'set', tulle: tulle.slug, portiere: f.slug }); return { f, price: r.manual ? '' : `Окно ${sizeText} с тюлем от ${rub(r.total)}`, href: url(`/kalkulyator/?product=set&tulle=${tulle.slug}&portiere=${f.slug}`) }; });
+const first = fits.find((x) => x.f.popular && x.f.textures.includes('бархат')) || fits[0];
+const blackout = fabrics.find((f) => f.type === 'Блэкаут'), velvet = fabrics.find((f) => f.textures.includes('бархат') && f !== first.f) || first.f;
+const img = (f) => f.photos[0] || f.render;
 ---
-<Layout title={`${general.brand}: шторы на заказ по вашим размерам с доставкой по России`} description="Сошьём тюль и портьеры точно на ваше окно. Калькулятор цены, бесплатные образцы ткани, доставка по России. В Суворове и районе замер и монтаж.">
-  <section class="hero">
-    <div class="veil"></div>
-    <div class="drape l" set:html={drape()} /><div class="drape r" set:html={drape()} />
+<Layout title={`${general.brand}: шторы на заказ по вашим размерам с доставкой по России`} description="Сошьём тюль и портьеры точно на ваше окно. Цена сразу в калькуляторе, бесплатные образцы ткани, доставка по России. В Суворове и районе замер и монтаж.">
+  <Room class="hero" color={tone(first.f.colorHex)} toggle eager>
     <div class="hero-in">
       <h1>{home.heroTitle}</h1>
       <p class="lead">{home.heroText}</p>
-      <div class="btns"><a class="btn" href={url('/kalkulyator/')}>Рассчитать шторы</a><a class="btn line" href={url('/pod-klyuch/')}>Я из Суворова, нужен замер</a></div>
-      {from && <p class="hero-price">Тюль и портьеры на окно {size} от {rub(from)}</p>}
+      <div class="btns"><a class="btn" href={url('/kalkulyator/')}>Рассчитать цену</a><a class="btn line" href={url('/pod-klyuch/')}>Нужен замер в Суворове</a></div>
     </div>
-  </section>
+    <div class="fit">
+      <div><h2>Примерьте ткань на окно</h2><div class="dots">{fits.map((x) => <button class="dot" type="button" data-fit data-c={x.f.colorHex} data-t={x.f.title} data-p={x.price} data-href={x.href} aria-pressed={x === first ? 'true' : 'false'} aria-label={x.f.title} title={x.f.title} style={`--c:${x.f.colorHex}${img(x.f) ? `;background-image:url(${url(img(x.f))})` : ''}`}></button>)}</div></div>
+      <p class="fitinfo" id="fitinfo" aria-live="polite"><b>{first.f.title}</b><span>{first.price}</span></p>
+      <div class="btns" style="flex-wrap:nowrap"><span class="switch" role="group" aria-label="Время суток"><button type="button" data-time="day" aria-pressed="true">День</button><button type="button" data-time="night" aria-pressed="false">Вечер</button></span><a class="btn" id="fitlink" href={first.href} style="min-height:3.2rem;padding:.5rem 1.3rem">Посчитать</a></div>
+    </div>
+    <span class="phn" style="top:.9rem;bottom:auto">Визуализация, цвет примерный</span>
+  </Room>
+  <script>import '../scripts/fit.js';</script>
+
+  <section class="section" style="padding-top:var(--gap)"><div class="wrap">
+    <ul class="worry">
+      <li><h3>Вдруг цвет не тот?</h3><p>Сначала пришлём до {terms.maxSamples} образцов ткани. Бесплатно. Посмотрите их дома, при своём свете.</p></li>
+      <li><h3>Вдруг ошибусь в размере?</h3><p>До пошива проверим размеры вместе с вами. Можно прислать фото окна. <a href={url('/kak-zamerit/')}>Как мерить</a></p></li>
+      <li><h3>Вдруг сошьют криво?</h3><p>{terms.defectText} <a href={url('/garantiya/')}>Гарантия</a></p></li>
+      <li><h3>Сколько это стоит?</h3><p>Калькулятор показывает цену сразу и объясняет, из чего она сложилась. Телефон для этого не нужен.</p></li>
+    </ul>
+  </div></section>
 
   <section class="section"><div class="wrap">
-    <h2>Как заказать</h2>
+    <div class="sechead"><h2>Какие шторы вам нужны?</h2></div>
+    <div class="tasks">
+      <a class="task" href={url('/tkani/?type=Блэкаут')}><Room night color={tone(blackout?.colorHex)} /><div><h3>Чтобы в спальне было темно</h3><p>Плотный блэкаут</p></div></a>
+      <a class="task" href={url('/tkani/?type=Тюль')}><Room only="tulle" /><div><h3>Мягкий свет днём</h3><p>Тюль и вуаль</p></div></a>
+      <a class="task" href={url('/tkani/?type=Портьера')}><Room color={tone(velvet?.colorHex)} /><div><h3>Нарядная гостиная</h3><p>Бархат, канвас, портьеры с узором</p></div></a>
+    </div>
+  </div></section>
+
+  {homeSets.length > 0 && <section class="section"><div class="wrap">
+    <div class="sechead"><h2>Готовые сочетания на окно</h2><p class="soft">Тюль и две портьеры, уже подобранные друг к другу. Цена для окна {sizeText}.</p></div>
+    <div class="grid three">{homeSets.map((s) => <article class="card setcard">
+      {s.photos[0] ? <div class="pic"><img src={url(s.photos[0])} alt={s.title} loading="lazy" /></div> : <Room color={tone(s.portiereFabric.colorHex)}><span class="duo">{[s.portiereFabric, s.tulleFabric].filter(img).map((f) => <img src={url(img(f))} alt={f.title} loading="lazy" />)}</span><span class="phn">Визуализация</span></Room>}
+      <h3><a href={url(`/kalkulyator/?product=set&tulle=${s.tulle}&portiere=${s.portiere}`)}>{s.title}</a></h3>
+      <p class="price">от {rub(s.price)}</p><p class="meta">{s.description}</p>
+    </article>)}</div>
+  </div></section>}
+
+  <section class="section tint-bg" id="raschet"><div class="wrap"><div class="sechead"><h2>Узнайте цену на своё окно</h2><p>Два размера и ткань. Регистрация не нужна.</p></div><Calculator /></div></section>
+
+  <section class="section" style="padding-top:var(--gap)"><div class="wrap">
+    <div class="sechead"><h2>Популярные ткани</h2><a class="btn line" href={url('/tkani/')}>Смотреть все {fabrics.length}</a></div>
+    <div class="grid three two">{pop.map((f) => <FabricCard f={f} />)}</div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="sechead"><h2>Как заказать</h2></div>
     <ol class="steps">
-      <li><h3>Замерьте окно</h3><p>Нужны два размера: ширина карниза и высота шторы. <a href={url('/kak-zamerit/')}>Показать, как мерить</a></p></li>
-      <li><h3>Выберите ткань</h3><p>Калькулятор сразу покажет цену. Если сомневаетесь в цвете, бесплатно пришлём образцы.</p></li>
+      <li><h3>Замерьте окно</h3><p>Нужны ширина карниза и высота шторы. <a href={url('/kak-zamerit/')}>Показать, как мерить</a></p></li>
+      <li><h3>Выберите ткань</h3><p>Отправьте нам расчёт. Проверим размеры, подтвердим цену, и вы внесёте предоплату {terms.prepay}%.</p></li>
       <li><h3>Получите готовые шторы</h3><p>Сошьём за {terms.sewingDays} и отправим. Останется повесить на карниз.</p></li>
     </ol>
   </div></section>
 
-  {homeSets.length > 0 && <section class="section tint"><div class="wrap">
-    <h2>Готовые сочетания на окно</h2>
-    <div class="grid three">{homeSets.map((s) => <article class="card">
-      <Pic src={s.photos[0]} alt={s.title} set={s} />
-      <h3><a href={url(`/kalkulyator/?product=set&tulle=${s.tulle}&portiere=${s.portiere}`)}>{s.title}</a></h3>
-      <p class="price">от {rub(s.price)}</p><p class="meta">Окно {size}, тюль и две портьеры</p>
-    </article>)}</div>
-  </div></section>}
+  <section class="samples"><img src={url('/render/samples.webp')} alt="Визуализация: образцы тканей и сантиметр" loading="lazy" width="1500" height="1080" /><div class="wrap"><div class="panel"><h2>{home.samplesTitle}</h2><p>{home.samplesText}</p><a class="btn" href={url('/tkani/')}>Выбрать образцы</a></div></div>{IS.test && <span class="phn">Визуализация. Здесь будет фото</span>}</section>
 
-  <section class="section"><div class="wrap">
-    <h2>Популярные ткани</h2>
-    <div class="grid three two">{pop.map((f) => <FabricCard f={f} />)}</div>
-    <p style="margin-top:2rem"><a class="btn line" href={url('/tkani/')}>Смотреть все ткани</a></p>
+  {works.length > 0 && <section class="section" style="padding-top:var(--gap)"><div class="wrap"><div class="sechead"><h2>Наши работы</h2></div><div class="grid three">{works.slice(0, 6).map((w) => <article class="card"><div class="pic">{w.photos[0] && <img src={url(w.photos[0])} alt={w.title} loading="lazy" />}</div><h3>{w.title}</h3><p class="meta">{w.place}</p></article>)}</div></div></section>}
+  {reviews.length > 0 && <section class="section"><div class="wrap"><div class="sechead"><h2>Отзывы</h2></div><div class="reviews">{reviews.slice(0, 6).map((r) => <blockquote><p>{r.text}</p><footer class="soft">{r.name}{r.source && <>, {r.link ? <a href={r.link} target="_blank" rel="noopener">{r.source}</a> : r.source}</>}</footer></blockquote>)}</div></div></section>}
+  {IS.test && (!works.length || !reviews.length) && <section class="section" style="padding-top:var(--gap)"><div class="wrap"><div class="sechead"><h2>{!works.length && !reviews.length ? 'Наши работы и отзывы' : works.length ? 'Отзывы' : 'Наши работы'}</h2></div><div class="slots">{!works.length && <p class="empty">Здесь будут фото наших работ</p>}{!works.length && <p class="empty">Здесь будет фото работы</p>}{!reviews.length && <p class="empty">Здесь будут настоящие отзывы с Авито, Яндекс Карт и 2ГИС</p>}</div></div></section>}
+
+  <section class="local"><Room night color={tone(velvet?.colorHex)} /><div class="wrap">
+    <h2>Вы из Суворова или района?</h2>
+    <p class="lead">Сделаем всё под ключ, вам останется выбрать ткань.</p>
+    <ul><li>Приедем и замерим</li><li>Сошьём и отпарим</li><li>Установим карниз и повесим шторы</li></ul>
+    <p style="max-width:30rem">Выезжаем: {cities.join(', ')}.</p>
+    <a class="btn light" href={url('/pod-klyuch/')}>Заказать замер</a>
   </div></section>
 
-  <section class="section tint" id="raschet"><div class="wrap"><h2>Узнайте цену на своё окно</h2><Calculator /></div></section>
-
-  <section class="section"><div class="wrap split">
-    <div><h2>{home.samplesTitle}</h2><p class="lead">{home.samplesText}</p><a class="btn" href={url('/tkani/')}>Выбрать образцы</a></div>
-    <Pic fabric={fabrics.find((f) => f.textures.includes('бархат')) || fabrics.find((f) => f.kind === 'portiere')} label={IS.test ? 'Здесь будет фото образцов' : undefined} />
+  <section class="section" id="foto" style="padding-block:var(--gap)"><div class="wrap phone">
+    <div style="display:grid;gap:1.1rem"><h2>{home.photoTitle}</h2><p class="lead">{home.photoText}</p></div><Channels />
   </div></section>
 
-  {(works.length > 0 || IS.test) && <section class="section"><div class="wrap">
-    <h2>Наши работы</h2>
-    {works.length ? <div class="grid">{works.slice(0, 6).map((w) => <article class="card"><Pic src={w.photos[0]} alt={w.title} /><h3>{w.title}</h3><p class="meta">{w.place}</p></article>)}</div>
-      : <p class="empty">Здесь будут фото наших работ</p>}
-  </div></section>}
+  <section class="section faq tint-bg" style="padding-block:var(--gap)"><div class="wrap"><h2>Частые вопросы</h2><div>{faq.map((i) => <details><summary>{i.q}</summary><p>{i.a}</p></details>)}</div></div></section>
 
-  {(reviews.length > 0 || IS.test) && <section class="section"><div class="wrap">
-    <h2>Отзывы</h2>
-    {reviews.length ? <div class="reviews">{reviews.slice(0, 6).map((r) => <blockquote><p>{r.text}</p><footer class="soft">{r.name}{r.source && <>, {r.link ? <a href={r.link} target="_blank" rel="noopener">{r.source}</a> : r.source}</>}</footer></blockquote>)}</div>
-      : <p class="empty">Здесь будут настоящие отзывы с Авито, Яндекс Карт и 2ГИС</p>}
-  </div></section>}
-
-  <section class="section tint" id="foto"><div class="wrap" style="display:grid;gap:1.25rem">
-    <h2 style="margin:0">{home.photoTitle}</h2><p class="lead">{home.photoText}</p><Channels />
-  </div></section>
-
-  <section class="section faq"><div class="wrap"><h2>Частые вопросы</h2>{faq.map((i) => <details><summary>{i.q}</summary><p>{i.a}</p></details>)}</div></section>
-
-  <section class="section"><div class="wrap"><h2>Наши магазины в Суворове</h2><Shops /></div></section>
+  <section class="section" style="padding-block:var(--gap)"><div class="wrap"><div class="sechead"><h2>Наши магазины в Суворове</h2></div><Shops /></div></section>
 </Layout>

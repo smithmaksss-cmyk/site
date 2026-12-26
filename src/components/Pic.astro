@@ -1,14 +1,13 @@
 ---
-// Фото, а если его нет: рисунок ткани с честной подписью
+// Фото, а если его нет: визуализация с честной подписью
 import { url } from '../lib/url.js';
-import { swatch, windowScene } from '../lib/draw.js';
+import { swatch } from '../lib/draw.js';
 import { IS } from '../lib/site.js';
-const { src, alt = '', fabric, set, eager = false, label } = Astro.props;
+const { src, alt = '', fabric, eager = false, label, note = true } = Astro.props;
+const img = src || fabric?.render;
 ---
-<div class:list={['pic', !src && set && 'scenepic']}>
-  {src ? <img src={url(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-    : <Fragment>
-        {set ? <Fragment set:html={windowScene({ product: 'set', tulle: set.tulleFabric, portiere: set.portiereFabric })} /> : fabric && <Fragment set:html={swatch(fabric)} />}
-        <span class="ph">{label || (IS.test ? 'Рисунок. Здесь будет фото' : 'Рисунок, не фото')}</span>
-      </Fragment>}
+<div class="pic">
+  {img ? <img src={url(img)} alt={src ? alt : `Визуализация: ${alt || fabric?.title}`} loading={eager ? 'eager' : 'lazy'} decoding="async" width="900" height="675" /> : fabric && <Fragment set:html={swatch(fabric)} />}
+  {!src && note && <span class="ph">{label || (IS.test ? 'Визуализация. Здесь будет фото' : 'Визуализация')}</span>}
+  <slot />
 </div>

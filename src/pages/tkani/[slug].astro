@@ -2,11 +2,16 @@
 import Layout from '../../layouts/Layout.astro';
 import Calculator from '../../components/Calculator.astro';
 import Pic from '../../components/Pic.astro';
-import { fabrics, terms, rub, num, general, IS } from '../../lib/site.js';
+import Room from '../../components/Room.astro';
+import { tone } from '../../scripts/room.js';
+import { fabrics, terms, rub, sizeText, general, IS } from '../../lib/site.js';
 import { url } from '../../lib/url.js';
 export const getStaticPaths = () => fabrics.map((f) => ({ params: { slug: f.slug }, props: { f } }));
 const { f } = Astro.props;
 const tulle = f.kind === 'tulle';
+const mates = fabrics.filter((x) => x.kind !== f.kind && x.popular).slice(0, 3);
+const img = (x) => x.photos[0] || x.render;
+const views = [...(f.photos.length ? f.photos.map((p, i) => ({ t: i ? `Фото ${i + 1}` : 'Ткань', p })) : [{ t: 'Ткань', f }]), ...(tulle ? [{ t: 'На окне', room: 'tulle' }] : [{ t: 'Днём', room: 'day' }, { t: 'Вечером', room: 'night' }])].slice(0, 10);
 const page = new URL(Astro.url.pathname, Astro.site).href;
 const specs = [
   ['Вид', { Тюль: 'Тюль', Портьера: 'Портьерная ткань', Блэкаут: 'Блэкаут' }[f.type]], ['Фактура', f.textures.join(', ')], ['Цвет', f.color], ['Состав', f.composition],
@@ -19,23 +24,26 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Product', name: f.titl
   <div class="wrap">
     <nav class="crumbs" aria-label="Путь"><a href={url('/tkani/')}>Все ткани</a></nav>
     <div class="product">
-      <div class="gallery"><Pic src={f.photos[0]} alt={f.title} fabric={f} eager />{f.photos.length > 1 && <div class="rest">{f.photos.slice(1, 9).map((p, i) => <a href={url(p)} target="_blank"><Pic src={p} alt={`${f.title}, фото ${i + 2}`} /></a>)}</div>}</div>
+      <div class="gallery" data-gallery>
+        <div class="main">{views.map((v, i) => v.room ? <Room class={i ? '' : 'on'} color={tone(f.colorHex)} night={v.room === 'night'} only={v.room === 'tulle' ? 'tulle' : undefined}><span class="phn">Визуализация, рисунок ткани не показан</span></Room> : v.p ? <img class={i ? '' : 'on'} src={url(v.p)} alt={`${f.title}, ${v.t}`} loading={i ? 'lazy' : 'eager'} /> : <div class="on"><Pic fabric={f} alt={f.title} eager /></div>)}</div>
+        {views.length > 1 && <div class="thumbs">{views.map((v, i) => <button type="button" data-view={i} aria-pressed={i ? 'false' : 'true'}><span>{v.room ? <Room color={tone(f.colorHex)} night={v.room === 'night'} only={v.room === 'tulle' ? 'tulle' : undefined} /> : (v.p || f.render) && <img src={url(v.p || f.render)} alt="" loading="lazy" />}</span>{v.t}</button>)}</div>}
+      </div>
       <div class="info">
         <h1>{f.title}</h1>
-        <p class="bigprice">{rub(f.price)} за метр</p>
+        <p class="bigprice">{f.windowPrice ? <>от {rub(f.windowPrice)}<small>готов{tulle ? 'ый тюль' : 'ые портьеры'} на окно {sizeText}. Ткань {rub(f.price)} за метр</small></> : <>{rub(f.price)} за метр</>}</p>
         {f.draft ? IS.test && <p><mark class="todo">Проверить наличие и фото</mark></p> : <p>{f.inStock === false ? 'Нет в наличии. Напишите нам, подберём похожую.' : 'В наличии'}</p>}
         {f.description && <p>{f.description}</p>}
         <a class="btn" href="#raschet">Рассчитать {tulle ? 'тюль' : 'портьеры'}</a>
         {f.sample !== false && <div><button class="btn line wide" type="button" data-sample={f.slug} data-max={terms.maxSamples}>Бесплатный образец</button><p class="small" data-sample-msg role="status" hidden style="margin-top:.6rem"></p></div>}
+        <ul class="terms"><li><b>Срок</b><span>Сошьём за {terms.sewingDays}</span></li><li><b>Доставка</b><span>СДЭК или Почта России. <a href={url('/dostavka-i-oplata/')}>Условия</a></span></li><li><b>Гарантия</b><span>{terms.defectText} <a href={url('/garantiya/')}>Возврат</a></span></li></ul>
         <dl class="specs">{specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <details class="plain"><summary>Купить отрез без пошива</summary><form class="cut" id="cut" data-fabric={f.slug} data-price={f.price} novalidate style="padding-top:.75rem">
           <div class="field"><label for="meters">Сколько метров</label><input class="input" id="meters" type="number" inputmode="decimal" min="0.5" max="200" step="0.1" value="1" /></div><button class="btn line">Добавить, <span id="cutsum" style="white-space:pre"> {rub(f.price)}</span></button><p id="cutmsg" class="small" role="status" style="flex-basis:100%" hidden></p>
         </form></details>
       </div>
     </div>
-    <section class="section" id="raschet" style="scroll-margin-top:4rem"><h2 style="margin-bottom:1.5rem">Рассчитать {tulle ? 'тюль' : 'портьеры'} из этой ткани</h2><Calculator fabric={f} />
-      <p style="margin-top:1.75rem"><a href={url(`/kalkulyator/?product=set&${f.kind}=${f.slug}`)}>Посчитать вместе с {tulle ? 'портьерами' : 'тюлем'}</a></p></section>
-  </div>
+    </div><section class="section tint-bg" id="raschet" style="scroll-margin-top:4rem;margin-top:var(--gap);padding-block:var(--gap)"><div class="wrap"><h2 style="margin-bottom:1.5rem">Рассчитать {tulle ? 'тюль' : 'портьеры'} из этой ткани</h2><Calculator fabric={f} /></div></section>
+  {mates.length > 0 && <section class="section" style="padding-block:var(--gap)"><div class="wrap"><div class="sechead"><h2>Добавьте {tulle ? 'портьеры' : 'тюль'}</h2><p class="soft">Посчитаем комплект на одно окно вместе с этой тканью.</p></div><div class="grid three">{mates.map((m) => <article class="card"><Pic src={m.photos[0]} fabric={m} alt={m.title} /><h3><a href={url(`/kalkulyator/?product=set&${f.kind}=${f.slug}&${m.kind}=${m.slug}`)}>{m.title}</a></h3><p class="price">{rub(m.price)} <small>за метр</small></p></article>)}</div></div></section>}
   <div class="bar" slot="bar"><p class="barprice" data-barprice></p><button class="btn" type="button" data-baradd>В заказ</button></div>
   <script>import '../../scripts/fabric.js';</script>
 </Layout>

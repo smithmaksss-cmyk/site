@@ -1,14 +1,15 @@
 ---
 import { url, json } from '../lib/url.js';
-import { fabrics, clientFabrics, rates, example, rub } from '../lib/site.js';
+import { fabrics, clientFabrics, rates, example, rub, terms } from '../lib/site.js';
 import { FULLNESS, MOUNTS, num } from '../lib/calc.js';
-import { foldIcon, windowScene } from '../lib/draw.js';
+import { foldIcon } from '../lib/draw.js';
+import Room from './Room.astro';
 const { fabric } = Astro.props; // если задана, ткань выбрана заранее (страница ткани)
 const tulles = fabrics.filter((f) => f.kind === 'tulle'), portieres = fabrics.filter((f) => f.kind === 'portiere');
 const product = fabric ? fabric.kind : 'set';
 const sel = { tulle: fabric?.kind === 'tulle' ? fabric.slug : (tulles.find((f) => f.popular) || tulles[0])?.slug, portiere: fabric?.kind === 'portiere' ? fabric.slug : (portieres.find((f) => f.popular && f.price < 1500) || portieres[0])?.slug };
 const by = Object.fromEntries(fabrics.map((f) => [f.slug, f]));
-const scene = windowScene({ ...example, product, tulle: by[sel.tulle], portiere: by[sel.portiere] });
+const img = (f) => f.photos[0] || f.render;
 ---
 <div class="calc" data-calc data-fixed={fabric?.kind}>
   <script is:inline type="application/json" data-calc-data set:html={json({ fabrics: clientFabrics, rates, example })} />
@@ -21,18 +22,20 @@ const scene = windowScene({ ...example, product, tulle: by[sel.tulle], portiere:
       </div>
     </fieldset>
     <div class="sizes">
-      <div class="field"><label for="c-width">Ширина карниза</label><div class="unit"><input class="input" id="c-width" name="width" type="number" inputmode="numeric" min="40" max="1500" value={example.width} /><i>см</i></div></div>
-      <div class="field"><label for="c-height">Высота шторы</label><div class="unit"><input class="input" id="c-height" name="height" type="number" inputmode="numeric" min="40" max="500" step="5" value={example.height} /><i>см</i></div></div>
-      <p class="err" style="grid-column:1/-1" role="alert" data-size-err hidden></p>
-      <p class="small soft" style="grid-column:1/-1">Сейчас стоят размеры для примера, впишите свои. <a href={url('/kak-zamerit/')}>Как замерить окно</a></p>
+      <div class="sizerow"><label for="c-width">Ширина карниза</label><div class="unit"><input class="input" id="c-width" name="width" type="number" inputmode="numeric" min="40" max="1500" value={example.width} /><i>см</i></div><input class="tape" type="range" data-sync="width" min="60" max="600" step="5" value={example.width} aria-label="Ширина карниза ползунком" /></div>
+      <div class="sizerow"><label for="c-height">Высота шторы</label><div class="unit"><input class="input" id="c-height" name="height" type="number" inputmode="numeric" min="40" max="500" step="5" value={example.height} /><i>см</i></div><input class="tape" type="range" data-sync="height" min="100" max="320" step="5" value={example.height} aria-label="Высота шторы ползунком" /></div>
+      <p class="err" role="alert" data-size-err hidden></p>
+      <p class="small soft">Сейчас стоят размеры для примера. Потяните сантиметр или впишите свои. <a href={url('/kak-zamerit/')}>Как замерить окно</a></p>
     </div>
     <div class="field" data-for="tulle" hidden={fabric || product === 'portiere' ? true : undefined}>
       <label for="c-tulle">Ткань для тюля</label>
       <select id="c-tulle" name="tulle">{tulles.map((f) => <option value={f.slug} selected={f.slug === sel.tulle}>{f.title}, {rub(f.price)}/м</option>)}</select>
+      <div class="pickf" data-pick="tulle">{tulles.map((f) => <button class="dot" type="button" data-v={f.slug} title={f.title} aria-label={f.title} aria-pressed={f.slug === sel.tulle ? 'true' : 'false'} style={`--c:${f.colorHex}${img(f) ? `;background-image:url(${url(img(f))})` : ''}`}></button>)}</div>
     </div>
     <div class="field" data-for="portiere" hidden={fabric || product === 'tulle' ? true : undefined}>
       <label for="c-portiere">Ткань для портьер</label>
       <select id="c-portiere" name="portiere">{portieres.map((f) => <option value={f.slug} selected={f.slug === sel.portiere}>{f.title}, {rub(f.price)}/м</option>)}</select>
+      <div class="pickf" data-pick="portiere">{portieres.map((f) => <button class="dot" type="button" data-v={f.slug} title={f.title} aria-label={f.title} aria-pressed={f.slug === sel.portiere ? 'true' : 'false'} style={`--c:${f.colorHex}${img(f) ? `;background-image:url(${url(img(f))})` : ''}`}></button>)}</div>
     </div>
     <details class="more">
       <summary><span data-summary>Складки обычные, шторная лента</span></summary>
@@ -55,13 +58,20 @@ const scene = windowScene({ ...example, product, tulle: by[sel.tulle], portiere:
     </details>
   </form>
   <div class="calc-side">
-    <div class="scene" data-scene set:html={scene} />
+    <div class="scene" data-scene>
+      <Room color={by[sel.portiere]?.colorHex} class="sc-main" />
+      <Room only="tulle" class="sc-tulle" />
+      <Room only="portiere" color={by[sel.portiere]?.colorHex} class="sc-portiere" />
+      <span class="dim w"><b data-dw>{example.width} см</b></span><span class="dim h"><b data-dh>{example.height} см</b></span>
+      <span class="phn">Визуализация, цвет примерный</span>
+    </div>
     <div class="sum">
       <p aria-live="polite"><span class="big" data-total></span></p>
       <p class="note" data-manual hidden></p>
       <details class="plain" data-breakdown><summary>Из чего складывается цена</summary><ul class="lines" data-lines></ul></details>
       <p class="small soft" data-hint></p>
       <button class="btn wide" type="button" data-add>Добавить в заказ</button>
+      <ul class="terms small"><li><b>Срок</b><span>Сошьём за {terms.sewingDays}</span></li><li><b>Оплата</b><span>{terms.prepay}% по СБП после подтверждения</span></li><li><b>Доставка</b><span>СДЭК или Почта России, стоимость сообщим после заказа</span></li></ul>
       <div data-asked class="note" hidden><p>Это размеры для примера. Ваше окно такое же?</p><div class="btns" style="margin-top:.7rem"><button class="btn" type="button" data-yes>Да, добавить</button><button class="btn line" type="button" data-no>Впишу свои</button></div></div>
       <div class="done" data-done hidden role="status"><p>Окно добавлено в заказ. Можно посчитать следующее.</p><a class="btn" href={url('/zakaz/')}>Перейти к заказу</a></div>
     </div>

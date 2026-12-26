@@ -1,0 +1,11 @@
+---
+// Комната, в которой меняется ткань штор. Рендер один, цвет накладывается по маске.
+import { url } from '../lib/url.js';
+const { color = '#7d7e84', night = false, toggle = false, eager = false, only, class: cls, sizes } = Astro.props;
+const day = only === 'tulle' ? 'room-tulle' : only === 'portiere' ? 'room-notulle' : 'room-day';
+---
+<div class:list={['room', cls, night && 'is-night']} data-room style={`--c:${color}`}>
+  <div class="room-day"><img src={url(`/render/${day}.webp`)} alt="Визуализация: комната, шторы открыты" width="2200" height="1100" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" data-day />{only !== 'tulle' && <i class="tint" style={`--m:url(${url('/render/mask-day.webp')})`}></i>}</div>
+  {(night || toggle) && <div class="room-night"><img src={url('/render/room-night.webp')} alt="Визуализация: вечер, шторы закрыты" width="2200" height="1100" loading={night && eager ? 'eager' : 'lazy'} decoding="async" /><i class="tint" style={`--m:url(${url('/render/mask-night.webp')})`}></i></div>}
+  <slot />
+</div>
